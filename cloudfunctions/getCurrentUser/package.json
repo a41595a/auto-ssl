@@ -1,0 +1,9 @@
+{
+  "name": "getCurrentUser",
+  "version": "1.0.0",
+  "description": "获取当前用户信息并检查VIP状态",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "latest"
+  }
+}

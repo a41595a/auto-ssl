@@ -8,6 +8,7 @@ import LoginPage from "./pages/LoginPage.vue";
 import TemplatesPage from "./pages/TemplatesPage.vue";
 import MaterialsPage from "./pages/MaterialsPage.vue";
 import VideosPage from "./pages/VideosPage.vue";
+import ExchangePage from "./pages/ExchangePage.vue";
 import AdminLayout from "./layouts/AdminLayout.vue";
 
 // 定义路由
@@ -54,6 +55,18 @@ const routes = [
         path: "",
         name: "Videos",
         component: VideosPage,
+      },
+    ],
+  },
+  {
+    path: "/exchange",
+    component: AdminLayout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        name: "Exchange",
+        component: ExchangePage,
       },
     ],
   },

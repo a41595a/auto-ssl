@@ -80,7 +80,15 @@
               <p class="truncate text-sm font-medium text-[#1a1a1a]">
                 {{ userDisplayName }}
               </p>
-              <p class="truncate text-xs text-gray-500">管理员</p>
+              <p 
+                class="truncate text-xs"
+                :class="isVip ? 'text-amber-600 font-medium' : 'text-gray-500'"
+              >
+                {{ userTypeText }}
+              </p>
+              <p v-if="isVip && vipExpiryDate" class="truncate text-xs text-gray-400">
+                到期: {{ vipExpiryDate }}
+              </p>
             </div>
           </div>
 
@@ -202,10 +210,32 @@ import { useAuth } from "../composables/useAuth";
 
 const router = useRouter();
 const route = useRoute();
-const { userDisplayName, userAvatar, logout } = useAuth();
+const { userDisplayName, userAvatar, logout, currentUser } = useAuth();
+
+// 管理员用户ID（只有这个用户能看到兑换码管理）
+const ADMIN_USER_ID = '21e9ea52698995e60000a00f3f6edeb0';
 
 const isSidebarOpen = ref(false);
 const isLoggingOut = ref(false);
+
+// 用户类型相关计算属性
+const userRights = computed(() => {
+  return currentUser.value?.rights || {};
+});
+
+const isVip = computed(() => {
+  return userRights.value.vipType === 1;
+});
+
+const userTypeText = computed(() => {
+  return userRights.value.rightName || "普通用户";
+});
+
+const vipExpiryDate = computed(() => {
+  const expireTime = userRights.value.expireTime;
+  if (!expireTime) return null;
+  return new Date(expireTime).toLocaleDateString('zh-CN');
+});
 
 // 图标组件
 
@@ -243,14 +273,70 @@ const SettingsIcon = () =>
     ],
   );
 
-const menuItems = [
-  { name: "模板管理", path: "/templates", icon: UsersIcon },
-  { name: "云素材管理", path: "/materials", icon: UsersIcon },
-  { name: "视频管理", path: "/videos", icon: SettingsIcon },
-];
+const ShieldIcon = () =>
+  h(
+    "svg",
+    { fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
+    [
+      h("path", {
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "2",
+        d: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+      }),
+    ],
+  );
+
+const CloudIcon = () =>
+  h(
+    "svg",
+    { fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
+    [
+      h("path", {
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "2",
+        d: "M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z",
+      }),
+    ],
+  );
+
+const GiftIcon = () =>
+  h(
+    "svg",
+    { fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
+    [
+      h("path", {
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "2",
+        d: "M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7",
+      }),
+    ],
+  );
+
+// 是否是管理员
+const isAdmin = computed(() => {
+  return currentUser.value?._id === ADMIN_USER_ID;
+});
+
+// 菜单项（根据权限动态显示）
+const menuItems = computed(() => {
+  const items = [
+    { name: "证书管理", path: "/templates", icon: ShieldIcon },
+    { name: "域名服务商配置", path: "/materials", icon: CloudIcon },
+  ];
+  
+  // 只有管理员才显示兑换码管理
+  if (isAdmin.value) {
+    items.push({ name: "兑换码管理", path: "/exchange", icon: GiftIcon });
+  }
+  
+  return items;
+});
 
 const currentPageName = computed(() => {
-  const item = menuItems.find((item) => item.path === route.path);
+  const item = menuItems.value.find((item) => item.path === route.path);
   return item?.name || "首页";
 });
 

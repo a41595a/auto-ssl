@@ -1,0 +1,9 @@
+{
+  "name": "generateExchangeCode",
+  "version": "1.0.0",
+  "description": "生成兑换码云函数",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "latest"
+  }
+}
